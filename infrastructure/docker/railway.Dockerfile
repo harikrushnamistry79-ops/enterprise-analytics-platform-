@@ -20,14 +20,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+COPY backend/pyproject.toml backend/requirements.txt ./
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     libpq-dev \
+    libpq5 \
     curl \
+    && pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir --prefer-binary -r requirements.txt \
+    && apt-get purge -y --auto-remove build-essential libpq-dev \
     && rm -rf /var/lib/apt/lists/*
-
-COPY backend/pyproject.toml backend/requirements.txt ./
-RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt
 
 COPY backend/ ./
 COPY data_engineering/ ./data_engineering/
