@@ -72,12 +72,13 @@ class Settings(BaseSettings):
     REDIS_DB_BACKEND: int = 2
     REDIS_URL: str = ""
 
-    # MinIO / S3A Data Lake
+    # MinIO / S3-Compatible Storage
     MINIO_ENDPOINT: str = "localhost:9000"
     MINIO_ROOT_USER: str = "minioadmin"
     MINIO_ROOT_PASSWORD: str = "minio_dev_password"
     MINIO_BUCKET: str = "datalake"
     MINIO_USE_SSL: bool = False
+    MINIO_REGION: str = "us-east-1"
 
     # SMTP / Email
     SMTP_HOST: str = "localhost"
@@ -116,25 +117,38 @@ class Settings(BaseSettings):
             f"@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
         )
 
+    @staticmethod
+    def _normalize_pg_driver(url: str, driver: str) -> str:
+        if url.startswith("postgres://"):
+            url = "postgresql://" + url[len("postgres://") :]
+        for prefix in ("postgresql+asyncpg://", "postgresql+psycopg://", "postgresql+psycopg2://", "postgresql://"):
+            if url.startswith(prefix):
+                return f"postgresql+{driver}://" + url[len(prefix) :]
+        return url
+
     @property
     def effective_database_url(self) -> str:
-        """Async URL using the non-superuser runtime role so PostgreSQL RLS is enforced."""
+        """Async URL using runtime role (or normalized DATABASE_URL in PaaS environments)."""
         if self.DATABASE_URL:
-            return self.DATABASE_URL
+            return self._normalize_pg_driver(self.DATABASE_URL, "asyncpg")
         return self._build_pg_url("asyncpg", self.POSTGRES_APP_USER, self.POSTGRES_APP_PASSWORD)
 
     @property
     def effective_sync_database_url(self) -> str:
-        """Sync URL using the non-superuser runtime role for Celery / PySpark jobs."""
+        """Sync URL using psycopg for Celery / PySpark / reporting jobs."""
         if self.DATABASE_SYNC_URL:
-            return self.DATABASE_SYNC_URL
+            return self._normalize_pg_driver(self.DATABASE_SYNC_URL, "psycopg")
+        if self.DATABASE_URL:
+            return self._normalize_pg_driver(self.DATABASE_URL, "psycopg")
         return self._build_pg_url("psycopg", self.POSTGRES_APP_USER, self.POSTGRES_APP_PASSWORD)
 
     @property
     def effective_migration_url(self) -> str:
-        """Async URL using the owner/superuser role for Alembic DDL migrations."""
+        """Async URL using owner/superuser role for Alembic DDL migrations."""
         if self.DATABASE_MIGRATION_URL:
-            return self.DATABASE_MIGRATION_URL
+            return self._normalize_pg_driver(self.DATABASE_MIGRATION_URL, "asyncpg")
+        if self.DATABASE_URL:
+            return self._normalize_pg_driver(self.DATABASE_URL, "asyncpg")
         return self._build_pg_url(
             "asyncpg", self.POSTGRES_SUPERUSER, self.POSTGRES_SUPERUSER_PASSWORD
         )
@@ -143,7 +157,9 @@ class Settings(BaseSettings):
     def effective_readonly_database_url(self) -> str:
         """Read-only async URL reserved for the AI BI Assistant."""
         if self.DATABASE_READONLY_URL:
-            return self.DATABASE_READONLY_URL
+            return self._normalize_pg_driver(self.DATABASE_READONLY_URL, "asyncpg")
+        if self.DATABASE_URL:
+            return self._normalize_pg_driver(self.DATABASE_URL, "asyncpg")
         return self._build_pg_url(
             "asyncpg", self.POSTGRES_READONLY_USER, self.POSTGRES_READONLY_PASSWORD
         )
@@ -168,11 +184,15 @@ class Settings(BaseSettings):
 
     @property
     def celery_broker_url(self) -> str:
+        if self.REDIS_URL:
+            return self.REDIS_URL
         auth = f":{quote_plus(self.REDIS_PASSWORD)}@" if self.REDIS_PASSWORD else ""
         return f"redis://{auth}{self.REDIS_HOST}:{self.REDIS_PORT}/{self.REDIS_DB_BROKER}"
 
     @property
     def celery_result_backend(self) -> str:
+        if self.REDIS_URL:
+            return self.REDIS_URL
         auth = f":{quote_plus(self.REDIS_PASSWORD)}@" if self.REDIS_PASSWORD else ""
         return f"redis://{auth}{self.REDIS_HOST}:{self.REDIS_PORT}/{self.REDIS_DB_BACKEND}"
 

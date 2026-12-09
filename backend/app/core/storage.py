@@ -11,15 +11,20 @@ from app.core.config import settings
 
 
 def get_s3_client():
-    """Return a boto3 S3 client pointed at the MinIO object storage endpoint."""
-    scheme = "https" if settings.MINIO_USE_SSL else "http"
+    """Return a boto3 S3 client pointed at MinIO or Railway S3-compatible Bucket."""
+    endpoint = settings.MINIO_ENDPOINT.strip()
+    if endpoint.startswith("http://") or endpoint.startswith("https://"):
+        endpoint_url = endpoint
+    else:
+        scheme = "https" if settings.MINIO_USE_SSL else "http"
+        endpoint_url = f"{scheme}://{endpoint}"
     return boto3.client(
         "s3",
-        endpoint_url=f"{scheme}://{settings.MINIO_ENDPOINT}",
+        endpoint_url=endpoint_url,
         aws_access_key_id=settings.MINIO_ROOT_USER,
         aws_secret_access_key=settings.MINIO_ROOT_PASSWORD,
         config=BotoConfig(signature_version="s3v4"),
-        region_name="us-east-1",
+        region_name=settings.MINIO_REGION,
     )
 
 
