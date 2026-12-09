@@ -1,13 +1,16 @@
 from __future__ import annotations
 
 import logging
+import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from slowapi.errors import RateLimitExceeded
 from starlette.middleware.base import BaseHTTPMiddleware
 
@@ -164,3 +167,37 @@ async def health_check() -> dict[str, Any]:
 
 app.include_router(api_v1_router, prefix=settings.API_V1_PREFIX)
 app.include_router(ws_router)
+
+_frontend_dist_raw = os.environ.get("FRONTEND_DIST_DIR", "")
+_frontend_dist_dir = (
+    Path(_frontend_dist_raw).resolve()
+    if _frontend_dist_raw
+    else Path(__file__).resolve().parents[2] / "frontend_dist"
+)
+if (_frontend_dist_dir / "index.html").is_file():
+    _assets_dir = _frontend_dist_dir / "assets"
+    if _assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(_assets_dir)), name="frontend-assets")
+
+    def _resolve_spa_response(requested_path: str) -> FileResponse:
+        cleaned = requested_path.lstrip("/")
+        if (
+            cleaned == "api"
+            or cleaned.startswith("api/")
+            or cleaned == "ws"
+            or cleaned.startswith("ws/")
+        ):
+            raise HTTPException(status_code=404, detail="Not Found")
+        if cleaned:
+            candidate = (_frontend_dist_dir / cleaned).resolve()
+            if candidate.is_relative_to(_frontend_dist_dir) and candidate.is_file():
+                return FileResponse(candidate)
+        return FileResponse(_frontend_dist_dir / "index.html")
+
+    @app.get("/", include_in_schema=False)
+    async def serve_spa_root() -> FileResponse:
+        return _resolve_spa_response("")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def serve_spa_fallback(full_path: str) -> FileResponse:
+        return _resolve_spa_response(full_path)
