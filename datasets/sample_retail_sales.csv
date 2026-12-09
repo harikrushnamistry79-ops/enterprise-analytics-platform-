@@ -1,0 +1,30 @@
+order_id,order_date,customer_id,department,region,category,quantity,unit_price,discount_pct,net_revenue
+ORD-1001,2026-10-01,CUST-401,Sales,North America,Electronics,2,450.00,5.0,855.00
+ORD-1002,2026-10-02,CUST-402,Sales,Europe,Apparel,4,85.00,0.0,340.00
+ORD-1003,2026-10-03,CUST-403,Marketing,North America,Home & Kitchen,1,220.00,10.0,198.00
+ORD-1004,2026-10-04,CUST-404,Sales,Asia Pacific,Electronics,3,620.00,,1860.00
+ORD-1005,2026-10-05,CUST-405,Operations,Europe,Logistics Gear,5,110.00,5.0,522.50
+ORD-1006,2026-10-06,CUST-401,Sales,North America,Electronics,1,890.00,0.0,890.00
+ORD-1007,2026-10-07,CUST-406,Marketing,,Apparel,3,95.00,15.0,242.25
+ORD-1007,2026-10-07,CUST-406,Marketing,,Apparel,3,95.00,15.0,242.25
+ORD-1008,2026-10-08,CUST-407,Sales,Asia Pacific,Electronics,2,510.00,5.0,969.00
+ORD-1009,2026-10-10,CUST-408,Sales,Europe,Home & Kitchen,2,310.00,10.0,558.00
+ORD-1010,2026-10-12,CUST-409,Operations,North America,Industrial,4,275.00,0.0,1100.00
+ORD-1011,2026-10-14,CUST-410,Sales,North America,Electronics,1,1250.00,8.0,1150.00
+ORD-1012,2026-10-15,CUST-411,Marketing,Europe,Apparel,6,65.00,10.0,351.00
+ORD-1013,2026-10-18,CUST-412,Sales,Asia Pacific,Home & Kitchen,3,190.00,0.0,570.00
+ORD-1014,2026-10-20,CUST-402,Sales,Europe,Electronics,1,780.00,5.0,741.00
+ORD-1015,2026-10-22,CUST-413,Sales,North America,Apparel,5,72.00,,360.00
+ORD-1016,2026-10-25,CUST-414,Operations,Asia Pacific,Industrial,2,640.00,0.0,1280.00
+ORD-1017,2026-11-01,CUST-401,Sales,North America,Electronics,2,540.00,5.0,1026.00
+ORD-1018,2026-11-03,CUST-415,Marketing,Europe,Home & Kitchen,3,260.00,10.0,702.00
+ORD-1019,2026-11-05,CUST-416,Sales,North America,Electronics,4,410.00,0.0,1640.00
+ORD-1020,2026-11-08,CUST-417,Sales,Asia Pacific,Apparel,7,55.00,5.0,365.75
+ORD-1021,2026-11-11,CUST-418,Operations,Europe,Industrial,1,1480.00,0.0,1480.00
+ORD-1022,2026-11-15,CUST-419,Sales,North America,Home & Kitchen,2,330.00,12.0,580.80
+ORD-1023,2026-11-19,CUST-420,Marketing,Asia Pacific,Electronics,3,610.00,5.0,1738.50
+ORD-1024,2026-11-24,CUST-405,Operations,Europe,Logistics Gear,6,115.00,0.0,690.00
+ORD-1025,2026-12-01,CUST-401,Sales,North America,Electronics,2,920.00,5.0,1748.00
+ORD-1026,2026-12-04,CUST-421,Sales,Europe,Apparel,8,90.00,15.0,612.00
+ORD-1027,2026-12-06,CUST-422,Sales,Asia Pacific,Electronics,3,710.00,0.0,2130.00
+ORD-1028,2026-12-08,CUST-423,Marketing,North America,Home & Kitchen,2,440.00,10.0,792.00

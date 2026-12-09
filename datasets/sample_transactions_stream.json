@@ -1,0 +1,57 @@
+[
+  {
+    "tx_id": "TX-9001",
+    "timestamp": "2026-12-09T10:01:12Z",
+    "department": "Sales",
+    "merchant_category": "Electronics",
+    "amount_usd": 420.5,
+    "velocity_1h": 1,
+    "geo_distance_km": 12.4,
+    "is_anomaly": false,
+    "is_simulated": true
+  },
+  {
+    "tx_id": "TX-9002",
+    "timestamp": "2026-12-09T10:04:45Z",
+    "department": "Risk",
+    "merchant_category": "Wire Transfer",
+    "amount_usd": 28900.0,
+    "velocity_1h": 9,
+    "geo_distance_km": 1840.0,
+    "is_anomaly": true,
+    "is_simulated": true
+  },
+  {
+    "tx_id": "TX-9003",
+    "timestamp": "2026-12-09T10:08:19Z",
+    "department": "Sales",
+    "merchant_category": "Apparel",
+    "amount_usd": 128.0,
+    "velocity_1h": 1,
+    "geo_distance_km": 4.2,
+    "is_anomaly": false,
+    "is_simulated": true
+  },
+  {
+    "tx_id": "TX-9004",
+    "timestamp": "2026-12-09T10:12:03Z",
+    "department": "Operations",
+    "merchant_category": "Cloud Infrastructure",
+    "amount_usd": 1950.0,
+    "velocity_1h": 2,
+    "geo_distance_km": 0.0,
+    "is_anomaly": false,
+    "is_simulated": true
+  },
+  {
+    "tx_id": "TX-9005",
+    "timestamp": "2026-12-09T10:15:50Z",
+    "department": "Risk",
+    "merchant_category": "Digital Gift Cards",
+    "amount_usd": 14200.0,
+    "velocity_1h": 14,
+    "geo_distance_km": 920.5,
+    "is_anomaly": true,
+    "is_simulated": true
+  }
+]
